@@ -14,7 +14,6 @@ function App() {
   if (path === '/vitimas') return <VitimasPage />
   if (path === '/agressores') return <AgressoresPage />
   if (path === '/perguntas') return <PerguntasPage />
-  if (path === '/preview/perguntas') return <PerguntasPage />
   return <LandingPage />
 }
 

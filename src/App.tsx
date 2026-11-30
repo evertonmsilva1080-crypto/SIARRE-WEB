@@ -5,6 +5,8 @@ import { HomePage } from './pages/home/HomePage'
 import { VitimasPage } from './pages/vitimas/VitimasPage'
 import { AgressoresPage } from './pages/agressores/AgressoresPage'
 import { PerguntasPage } from './pages/perguntas/PerguntasPage'
+import { AvaliacaoPage } from './pages/avaliacoes/AvaliacaoPage'
+import { VinculosPage } from './pages/vinculos/VinculosPage'
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, '')
@@ -15,6 +17,8 @@ function App() {
   if (path === '/agressores') return <AgressoresPage />
   if (path === '/perguntas') return <PerguntasPage />
   if (path === '/preview/perguntas') return <PerguntasPage />
+  if (path === '/avaliacoes/nova') return <AvaliacaoPage />
+  if (path === '/vinculos') return <VinculosPage />
   return <LandingPage />
 }
 

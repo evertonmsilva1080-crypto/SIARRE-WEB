@@ -45,6 +45,7 @@
 .home-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.35rem; }
 .home-page-heading h1 { margin: 0; font: clamp(2rem, 3vw, 2.65rem)/1.08 var(--font-display); letter-spacing: -0.035em; }
 .home-page-heading p { margin: 0.45rem 0 0; color: #514a56; font-size: 0.83rem; line-height: 1.5; }
+.home-heading-actions { display: flex; align-items: center; gap: 0.55rem; }
 .home-refresh { min-height: 40px; gap: 0.5rem; padding-inline: 0.9rem; border: 1px solid #7f639c; border-radius: 2px; color: #503568; background: var(--siarre-white); font-size: 0.75rem; font-weight: 750; }
 .home-refresh:hover:not(:disabled) { background: #eee7f2; }
 .home-refresh:disabled { cursor: wait; opacity: 0.65; }
@@ -80,6 +81,10 @@
 .home-risk-badge--alto { color: #7b2d4c; background: #f7e8ee; }
 .home-risk-badge--medio { color: #714d12; background: #fbf1d9; }
 .home-risk-badge--baixo { color: #245f59; background: #e5f2ef; }
+.home-risk-review { margin-top: 0.35rem; }
+.home-risk-review summary { cursor: pointer; }
+.home-risk-review form { display: grid; gap: 0.5rem; margin-top: 0.5rem; justify-items: start; }
+.home-risk-review label { display: grid; gap: 0.25rem; }
 .home-pending { color: #62596a; font-size: 0.68rem; }
 .home-data-note { display: flex; align-items: flex-start; gap: 0.55rem; margin: 1rem 0 0; color: #514a56; font-size: 0.67rem; line-height: 1.5; }
 .home-data-note svg { flex: 0 0 auto; color: var(--siarre-violet); }
@@ -129,6 +134,7 @@
   .home-logout svg { width: 17px; height: 17px; }
   .home-content { padding: 1.2rem 1rem 1.5rem; }
   .home-page-heading { align-items: flex-start; }
+  .home-heading-actions { flex-wrap: wrap; }
   .home-page-heading h1 { font-size: 2rem; }
   .home-page-heading p { max-width: 37ch; font-size: 0.74rem; }
   .home-refresh { min-height: 36px; padding-inline: 0.65rem; font-size: 0.68rem; }

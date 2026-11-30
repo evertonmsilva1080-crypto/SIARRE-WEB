@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import {
   AlertCircle,
   ClipboardList,
@@ -28,6 +28,9 @@ type Assessment = {
   createdTime: string | null
   suggestedRiskLevel: RiskLevel | null
   validatedRiskLevel: RiskLevel | null
+  agreesWithSuggestedRisk: boolean | null
+  validatedIn: string | null
+  userId: number | null
 }
 type Relationship = {
   id: number
@@ -146,6 +149,16 @@ function HomePage() {
     window.location.assign('/login')
   }
 
+  function updateReviewedAssessment(updated: Assessment) {
+    setData((current) => current && ({
+      ...current,
+      assessments: {
+        ...current.assessments,
+        items: current.assessments.items?.map((item) => item.id === updated.id ? updated : item) ?? null,
+      },
+    }))
+  }
+
   return (
     <div className="home-shell">
       <AppSidebar activeItem="overview" authenticated={Boolean(token)} onLogout={logout} />
@@ -159,7 +172,7 @@ function HomePage() {
         <main className="home-content" id="visao-geral">
           <div className="home-page-heading">
             <div><h1>Visão geral</h1><p>{previewMode ? 'Prévia da área de atendimento do SIARRE.' : 'Dados carregados diretamente dos módulos disponíveis na API.'}</p></div>
-            {!previewMode && <Button className="home-refresh" disabled={loading} onClick={() => setRefreshVersion((version) => version + 1)} size="sm" type="button"><RefreshCw aria-hidden="true" size={15} /> Atualizar</Button>}
+            <div className="home-heading-actions">{!previewMode && <Button className="home-refresh" disabled={loading} onClick={() => setRefreshVersion((version) => version + 1)} size="sm" type="button"><RefreshCw aria-hidden="true" size={15} /> Atualizar</Button>}</div>
           </div>
 
           {previewMode && <div className="home-preview-message" role="status"><ShieldCheck aria-hidden="true" size={18} /><span>Pré-visualização local sem login. Nenhum dado foi carregado; entre para consultar as informações reais da API.</span></div>}
@@ -174,10 +187,10 @@ function HomePage() {
           <p className="home-summary-note">{previewMode ? 'Os indicadores ficam vazios nesta prévia. A API exige autenticação para retornar dados.' : 'As listas de vítimas, agressores, avaliações e perguntas mostram a primeira página retornada pela API. Os números acima não representam o total geral.'}</p>
 
           <section aria-labelledby="assessment-heading" className="home-panel home-assessments" id="avaliacoes">
-            <div className="home-panel-heading"><h2 id="assessment-heading">Avaliações FONAR</h2><span className="home-panel-meta">Mais recentes · até 5</span></div>
+            <div className="home-panel-heading"><h2 id="assessment-heading">Avaliações FONAR</h2><div className="home-panel-tools"><span className="home-panel-meta">Mais recentes · até 5</span>{token && !previewMode && <a className="home-manage-link" href="/avaliacoes/nova"><FileCheck2 aria-hidden="true" size={14} /> Nova avaliação</a>}</div></div>
             <ResultMessage loading={loading} error={data?.assessments.error ?? null} empty={previewMode ? 'Entre para carregar as avaliações da API.' : 'Nenhuma avaliação foi retornada pela API.'} hasItems={Boolean(data?.assessments.items?.length)} />
             {data?.assessments.items && data.assessments.items.length > 0 && <div className="home-table-wrap"><table className="home-table"><thead><tr><th>Avaliação</th><th>Registro</th><th>Risco sugerido</th><th>Risco validado</th><th>Vínculo</th></tr></thead><tbody>
-              {data.assessments.items.map((assessment) => <tr key={assessment.id}><td><strong>#{assessment.id}</strong><small>{assessment.score == null ? 'Sem pontuação' : `Pontuação ${assessment.score}`}</small></td><td>{dateTime(assessment.createdTime)}</td><td><RiskBadge level={assessment.suggestedRiskLevel} /></td><td>{assessment.validatedRiskLevel ? <RiskBadge level={assessment.validatedRiskLevel} /> : <span className="home-pending">Sem validação</span>}</td><td><span className="home-record-link">Vítima #{assessment.victimId}<br />Agressor #{assessment.aggressorId}</span></td></tr>)}
+              {data.assessments.items.map((assessment) => <tr key={assessment.id}><td><strong>#{assessment.id}</strong><small>{assessment.score == null ? 'Sem pontuação' : `Pontuação ${assessment.score}`}</small></td><td>{dateTime(assessment.createdTime)}</td><td><RiskBadge level={assessment.suggestedRiskLevel} /></td><td>{assessment.validatedRiskLevel ? <RiskBadge level={assessment.validatedRiskLevel} /> : <span className="home-pending">Sem validação</span>}{token && assessment.suggestedRiskLevel && <RiskReviewControl assessment={assessment} token={token} onReviewed={updateReviewedAssessment} />}</td><td><span className="home-record-link">Vítima #{assessment.victimId}<br />Agressor #{assessment.aggressorId}</span></td></tr>)}
             </tbody></table></div>}
             <p className="home-data-note"><ShieldCheck aria-hidden="true" size={16} /> Pontuação e risco sugerido são experimentais no projeto; não representam classificação oficial do FONAR.</p>
           </section>
@@ -189,7 +202,7 @@ function HomePage() {
             <DataSection id="agressores" title="Agressores" meta="Primeira página · até 5" href="/agressores" loading={loading} error={data?.aggressors.error ?? null} empty={previewMode ? 'Entre para carregar os registros da API.' : 'Nenhum agressor foi retornado pela API.'} hasItems={Boolean(data?.aggressors.items?.length)}>
               {data?.aggressors.items?.map((aggressor) => <div className="home-record-row" key={aggressor.id}><span className="home-record-symbol home-record-symbol--teal"><UsersRound aria-hidden="true" size={17} /></span><span className="home-record-main"><strong>{aggressor.socialName || aggressor.name}</strong><small>Registro #{aggressor.id}</small></span></div>)}
             </DataSection>
-            <DataSection id="vinculos" title="Vínculos cadastrados" meta="Retorno atual da API" loading={loading} error={data?.relationships.error ?? null} empty={previewMode ? 'Entre para carregar os vínculos da API.' : 'Nenhum vínculo foi retornado pela API.'} hasItems={Boolean(data?.relationships.items?.length)}>
+            <DataSection id="vinculos" href="/vinculos" title="Vínculos cadastrados" meta="Retorno atual da API" loading={loading} error={data?.relationships.error ?? null} empty={previewMode ? 'Entre para carregar os vínculos da API.' : 'Nenhum vínculo foi retornado pela API.'} hasItems={Boolean(data?.relationships.items?.length)}>
               {data?.relationships.items?.map((relationship) => <div className="home-record-row" key={relationship.id}><span className="home-record-symbol home-record-symbol--pink"><Network aria-hidden="true" size={17} /></span><span className="home-record-main"><strong>Vítima #{relationship.victimId} · Agressor #{relationship.aggressorId}</strong><small>{[relationship.romanticRelationship, relationship.familyRelationship, relationship.domesticRelationship].filter(Boolean).join(' · ') || `Vínculo #${relationship.id}`}</small></span></div>)}
             </DataSection>
             <DataSection id="perguntas" title="Perguntas FONAR" meta="Primeira página · até 5" loading={loading} error={data?.questions.error ?? null} empty={previewMode ? 'Entre para carregar as perguntas da API.' : 'Nenhuma pergunta foi retornada pela API.'} hasItems={Boolean(data?.questions.items?.length)}>
@@ -217,6 +230,66 @@ function DataSection({ id, title, meta, href, loading, error, empty, hasItems, c
 
 function RiskBadge({ level }: { level: RiskLevel | null }) {
   return level ? <span className={`home-risk-badge home-risk-badge--${level.toLowerCase()}`}>{riskName(level)}</span> : <span className="home-pending">Não calculado</span>
+}
+
+function RiskReviewControl({ assessment, token, onReviewed }: {
+  assessment: Assessment
+  token: string
+  onReviewed: (updated: Assessment) => void
+}) {
+  const [level, setLevel] = useState<RiskLevel | ''>('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!level || saving) return
+    setSaving(true)
+    setError('')
+    try {
+      const response = await fetch(`${API_BASE_URL}/assessment/${assessment.id}/validate-risk`, {
+        method: 'POST',
+        headers: {
+          Authorization: `${sessionStorage.getItem('siarre.tokenType') ?? 'Bearer'} ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          agreesWithSuggestedRisk: level === assessment.suggestedRiskLevel,
+          validatedRiskLevel: level,
+        }),
+      })
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { message?: string } | null
+        throw new Error(body?.message ?? 'Não foi possível registrar a revisão.')
+      }
+      onReviewed(await response.json() as Assessment)
+      setLevel('')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível registrar a revisão.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return <details className="home-risk-review">
+    <summary>Revisão profissional</summary>
+    {assessment.agreesWithSuggestedRisk !== null && assessment.validatedRiskLevel &&
+      <small>{assessment.agreesWithSuggestedRisk ? 'Sugestão confirmada' : 'Nível revisado'}</small>}
+    <form onSubmit={submit}>
+      <label>Nível avaliado
+        <select disabled={saving} onChange={(event) => setLevel(event.target.value as RiskLevel | '')} required value={level}>
+          <option value="">Selecione</option>
+          <option value="BAIXO">Baixo</option>
+          <option value="MEDIO">Médio</option>
+          <option value="ALTO">Alto</option>
+        </select>
+      </label>
+      <Button disabled={!level || saving} size="sm" type="submit">
+        {saving ? 'Salvando…' : level === assessment.suggestedRiskLevel ? 'Confirmar sugestão' : 'Registrar revisão'}
+      </Button>
+      {error && <small role="alert">{error}</small>}
+    </form>
+  </details>
 }
 
 export { HomePage }
